@@ -2,14 +2,36 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { auth } from "@/auth";
+import { signIn } from "@/auth";
+import { AuthError } from "next-auth";
 import { addMeeting, deleteMeeting as removeMeeting, updateMeeting as saveMeeting } from "./meetings-db";
 import { getMeetingFormErrors, meetingFormSchema, readMeetingForm, toMeetingData } from "./meeting-form";
 import type { DeleteActionState, MeetingActionState } from "./action-state";
+
+export async function authenticate(
+  previousState: string | undefined,
+  formData: FormData,
+): Promise<string> {
+  try {
+    await signIn("credentials", formData);
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return "Invalid email or password.";
+    }
+    throw error;
+  }
+  return previousState ?? "";
+}
 
 export async function createMeeting(
   previousState: MeetingActionState,
   formData: FormData,
 ): Promise<MeetingActionState> {
+  if (!(await auth())?.user) {
+    throw new Error("Authentication required.");
+  }
+
   const values = readMeetingForm(formData);
   const parsed = meetingFormSchema.safeParse(values);
   if (!parsed.success) {
@@ -45,6 +67,10 @@ export async function updateMeeting(
   previousState: MeetingActionState,
   formData: FormData,
 ): Promise<MeetingActionState> {
+  if (!(await auth())?.user) {
+    throw new Error("Authentication required.");
+  }
+
   const values = readMeetingForm(formData);
   if (!Number.isSafeInteger(id) || id < 1) {
     return { message: "That meeting could not be found.", errors: {}, values, attempt: previousState.attempt + 1 };
@@ -84,6 +110,10 @@ export async function deleteMeeting(
   _previousState: DeleteActionState,
   formData: FormData,
 ): Promise<DeleteActionState> {
+  if (!(await auth())?.user) {
+    throw new Error("Authentication required.");
+  }
+
   const id = Number(formData.get("id"));
   if (!Number.isSafeInteger(id) || id < 1) return { message: "A valid meeting ID is required." };
 
