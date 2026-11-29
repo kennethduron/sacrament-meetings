@@ -5,6 +5,18 @@ import MeetingCard from "@/components/MeetingCard";
 import MeetingSearch from "@/components/MeetingSearch";
 import Pagination from "@/components/Pagination";
 import { getMeetings, getMeetingsTotalPages } from "@/lib/meetings-db";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Meeting Archive",
+  description:
+    "Search fictional sacrament meeting programs, including leadership, hymns, speakers, and announcements.",
+  openGraph: {
+    title: "Sacrament Meeting Archive",
+    description:
+      "Browse searchable fictional sacrament meeting programs for Example Ward.",
+  },
+};
 
 type MeetingsSearchParams = Promise<{
   query?: string | string[];

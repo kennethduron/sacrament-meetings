@@ -13,12 +13,28 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sacrament-meetings-ten-livid.vercel.app"),
   title: {
-    default: "Sacrament Meeting Planner | Example Ward",
+    default: "Sacrament Meeting Planner",
     template: "%s | Sacrament Meeting Planner",
   },
   description:
     "Browse and print fictional sample sacrament meeting programs for the Example Ward coursework demonstration.",
+  openGraph: {
+    type: "website",
+    siteName: "Sacrament Meeting Planner",
+    title: "Sacrament Meeting Planner",
+    description:
+      "Browse and print fictional sample sacrament meeting programs for the Example Ward.",
+    images: [
+      {
+        url: "/meeting-illustration.svg",
+        width: 1200,
+        height: 820,
+        alt: "An illustration of a quiet chapel beneath a morning sky",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
