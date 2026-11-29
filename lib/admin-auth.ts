@@ -11,33 +11,35 @@ export async function verifyAdminCredentials(
 ): Promise<boolean> {
   const parsed = credentialsSchema.safeParse(credentials);
   if (!parsed.success) {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Admin credential format invalid.");
-    }
+    console.error("[auth] Credential format invalid.");
     return false;
   }
 
   const adminEmail = process.env.AUTH_ADMIN_EMAIL?.trim().toLowerCase();
   const passwordHash = process.env.AUTH_ADMIN_PASSWORD_HASH?.trim();
   if (!adminEmail || !passwordHash) {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Admin credential environment variables are missing.");
-    }
+    console.error("[auth] Required administrator environment variables are missing.");
+    return false;
+  }
+
+  if (!/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(passwordHash)) {
+    console.error("[auth] Administrator password hash format is invalid.");
     return false;
   }
 
   if (parsed.data.email.toLowerCase() !== adminEmail) {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Admin credential email does not match.");
-    }
+    console.error("[auth] Administrator email mismatch.");
     return false;
   }
 
-  const matches = await bcrypt.compare(parsed.data.password, passwordHash);
-  if (!matches && process.env.NODE_ENV === "development") {
-    console.error(
-      `Admin credential password does not match (received length ${parsed.data.password.length}).`,
-    );
+  let matches = false;
+  try {
+    matches = await bcrypt.compare(parsed.data.password, passwordHash);
+  } catch {
+    console.error("[auth] Administrator password hash could not be compared.");
+  }
+  if (!matches) {
+    console.error("[auth] Administrator password mismatch.");
   }
   return matches;
 }
